@@ -1,5 +1,42 @@
-# Smart School Management System (Bhavnagar)
-One-page demo app: student registration, teachers, attendance, fees and exams. Gujarati and English. No installation needed: open `index.html` in a browser.
+# Smart School Management System
+
+**Krishna Parekh, MCA**
+
+A one-page demo app for a small school. It works in Gujarati and English.
+
+**[Open the live demo](https://krishu1234512345-alt.github.io/school-management/)**
+
+![Dashboard with counts for students, teachers, attendance, fees and exams](images/dashboard.png)
+
+## What is this project?
+
+Think of a school office with five notebooks: students, teachers, attendance, fees and exams. This app puts all five on one screen.
+
+## Features
+
+| Part | What it does |
+|---|---|
+| Dashboard | Counts the records in each part |
+| Students and Teachers | Saves names, class or subject, and phone |
+| Attendance | Marks present or absent for a date |
+| Fees | Works out how much is still due |
+| Exams | Shows pass or fail from the marks (33 or more is a pass) |
+| Language button | Switches between Gujarati and English |
+
+![Fees page showing total, paid and due](images/fees.png)
+
+## Languages used
+
+HTML, CSS and JavaScript in one file. Records are kept in the browser with `localStorage`.
+
+## Run it on your laptop
+
+1. Press the green **Code** button, then **Download ZIP**. Unzip it.
+2. Double click `index.html`.
+
+## Use case
+
+A small school or tuition class can use it to see how a digital register would work, before paying for a full system.
 
 ## How the code works
 1. **HTML** gives the page three parts: header, menu (`nav`) and content (`main`).
@@ -10,12 +47,6 @@ One-page demo app: student registration, teachers, attendance, fees and exams. G
 6. **`field()`** builds an input box or dropdown.
 7. **`render()`** draws the menu, then the dashboard or a form and table.
 8. **Save/Delete:** change the data, save it, draw again.
-
-## Publish with GitHub
-1. Sign in at github.com and create a **public** repository named `school-management`.
-2. Choose **Add file > Upload files**, add `index.html` and `README.md`, then **Commit changes**.
-3. Go to **Settings > Pages**, select **Deploy from a branch**, then `main` and `/ (root)`, and **Save**.
-4. After a few minutes the site is at `https://YOUR-USERNAME.github.io/school-management/`.
 
 ## Demo only
 There is no login or server. Data stays in one browser and is not shared. Do not enter real student details.
