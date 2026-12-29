@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart School Management System, Bhavnagar</title>
+<link href="https://fonts.googleapis.com/css2?family=Mukta+Vaani:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17325c;--paper:#f7f9fc;--card:#fff;--gold:#f2a900;--line:#c9d6ea}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Mukta Vaani',sans-serif;background:var(--paper);color:var(--ink)}
+header{background:var(--ink);color:#fff;padding:20px 16px;border-bottom:6px solid var(--gold)}
+header h1{margin:0;font-size:1.6rem}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px}
+button{font:inherit;padding:8px 14px;border:1px solid var(--ink);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+button.active,form button{background:var(--gold);border-color:var(--gold);font-weight:700}
+main{max-width:900px;margin:auto;padding:16px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;margin-bottom:20px}
+label{display:grid;gap:4px}
+input,select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;width:100%}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+th,td{padding:8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stats div{background:var(--card);border-left:5px solid var(--gold);padding:14px}
+.stats b{display:block;font-size:2rem}
+</style>
+</head>
+<body>
+<header><h1 id="title"></h1><div>Bhavnagar, Gujarat | DEMO DATA</div></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script>
+// 1. Text is written as [Gujarati, English]
+let lang = 0, page = 'home';
+const t = pair => pair[lang];
+
+// 2. One description per module. f = fields: [key, label, type, options]
+const M = {
+ students:{name:['વિદ્યાર્થી નોંધણી','Student registration'], f:[
+  ['name',['નામ','Name']],['std',['ધોરણ','Class'],'number'],['phone',['વાલીનો ફોન','Parent phone'],'tel']]},
+ teachers:{name:['શિક્ષક વિગત','Teachers'], f:[
+  ['name',['નામ','Name']],['subject',['વિષય','Subject']],['phone',['ફોન','Phone'],'tel']]},
+ attendance:{name:['હાજરી','Attendance'], f:[
+  ['student',['વિદ્યાર્થી','Student'],'student'],['date',['તારીખ','Date'],'date'],
+  ['status',['સ્થિતિ','Status'],'select',[['હાજર','Present'],['ગેરહાજર','Absent']]]]},
+ fees:{name:['ફી','Fees'], f:[
+  ['student',['વિદ્યાર્થી','Student'],'student'],['total',['કુલ ફી (₹)','Total fee (₹)'],'number'],['paid',['ભરેલ (₹)','Paid (₹)'],'number']],
+  extra:[['બાકી (₹)','Due (₹)'], r => r.total - r.paid]},
+ exams:{name:['પરીક્ષા','Examinations'], f:[
+  ['student',['વિદ્યાર્થી','Student'],'student'],['subject',['વિષય','Subject']],['marks',['ગુણ (100 માંથી)','Marks (out of 100)'],'number']],
+  extra:[['પરિણામ','Result'], r => r.marks >= 33 ? ['પાસ','Pass'][lang] : ['નાપાસ','Fail'][lang]]}
+};
+
+// 3. Load and save data in the browser
+let db = {students:[{name:'Demo Student',std:8,phone:'0000000000'}],teachers:[],attendance:[],fees:[],exams:[]};
+try { db = JSON.parse(localStorage.getItem('school')) || db; } catch(e) {}
+const save = () => { try { localStorage.setItem('school', JSON.stringify(db)); } catch(e) {} };
+
+// Stop typed text from being run as HTML
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const $ = id => document.getElementById(id);
+
+// 4. Make one input box
+function field([key,label,type='text',options]) {
+  let box;
+  if (type === 'student') box = `<select name="${key}" required>${db.students.map(s=>`<option>${esc(s.name)}</option>`).join('')}</select>`;
+  else if (type === 'select') box = `<select name="${key}">${options.map((o,i)=>`<option value="${i}">${t(o)}</option>`).join('')}</select>`;
+  else box = `<input name="${key}" type="${type}" required ${type==='number'?'min="0"':''} ${key==='marks'?'max="100"':''} ${key==='std'?'min="1" max="12"':''}>`;
+  return `<label>${t(label)}${box}</label>`;
+}
+
+// 5. Draw the screen
+function render() {
+  document.documentElement.lang = ['gu','en'][lang];
+  $('title').textContent = t(['સ્માર્ટ સ્કૂલ મેનેજમેન્ટ','Smart School Management']);
+  const tabs = [['home',['ડેશબોર્ડ','Dashboard']], ...Object.entries(M).map(([k,m])=>[k,m.name])];
+  $('nav').innerHTML = tabs.map(([k,n])=>`<button class="${k===page?'active':''}" onclick="page='${k}';render()">${t(n)}</button>`).join('')
+    + `<button onclick="lang=1-lang;render()">${['English','ગુજરાતી'][lang]}</button>`;
+  if (page === 'home') {
+    $('main').innerHTML = '<div class="stats">' + Object.entries(M).map(([k,m])=>`<div>${t(m.name)}<b>${db[k].length}</b></div>`).join('') + '</div>';
+    return;
+  }
+  const m = M[page];
+  const show = (row,[key,,type,options]) => type==='select' ? t(options[row[key]]) : esc(row[key]);
+  $('main').innerHTML = `<h2>${t(m.name)}</h2><form id="form">${m.f.map(field).join('')}<button>${t(['સાચવો','Save'])}</button></form>
+  <div class="wrap"><table><tr>${m.f.map(f=>`<th>${t(f[1])}</th>`).join('')}${m.extra?`<th>${t(m.extra[0])}</th>`:''}<th></th></tr>
+  ${db[page].map((r,i)=>`<tr>${m.f.map(f=>`<td>${show(r,f)}</td>`).join('')}${m.extra?`<td>${m.extra[1](r)}</td>`:''}
+  <td><button onclick="removeRow(${i})">${t(['કાઢો','Delete'])}</button></td></tr>`).join('')}</table></div>
+  ${db[page].length?'':`<p>${t(['હજી કોઈ નોંધ નથી. ઉપરનું ફોર્મ ભરો.','No records yet. Fill in the form above.'])}</p>`}`;
+  // 6. Save a new record
+  $('form').onsubmit = e => {
+    e.preventDefault();
+    db[page].push(Object.fromEntries(new FormData(e.target)));
+    save(); render();
+  };
+}
+function removeRow(i) { db[page].splice(i,1); save(); render(); }
+render();
+</script>
+</body>
+</html>
